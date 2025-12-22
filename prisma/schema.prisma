@@ -6,7 +6,7 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
+  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -14,9 +14,192 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum PlanType {
+  coach
+  generated
+}
+
+enum NutritionPlanType {
+  breakfast
+  lunch
+  dinner
+  snack
+}
+
+enum GenderType {
+  M
+  F
+}
+
+enum ActivityLevelType {
+  sedentary
+  light
+  moderate
+  very_active
+  extra_active
+}
+
+enum DietPreferencesType {
+  vegan
+  keto
+}
+
+enum HealthConditionType {
+  diabetes
+  hypertension
+  injuries
+}
+
+enum FitnessGoalType {
+  weight_loss
+  muscle_gain
+  endurance
+}
+
+enum FitnessExperienceType {
+  beginner
+  intermediate
+  advanced
+}
+
+enum WorkoutLevelType {
+  beginner
+  intermediate
+  advanced
+}
+
+model HealthProfile {
+  id String @id @default(uuid())
+
+  weightInKg        Float
+  heightInCm        Float
+  bmi               Float // (or imc) => weight / (height/100) ^2 
+  bmr               Float // calories your body burns at rest  breathing, heartbeat, brain function ...
+  tdee              Float // total number of calories your body burns in a day (bmr * activity_factor)
+  dietPreference    DietPreferencesType?
+  healthCondition   HealthConditionType?
+  activityLevel     ActivityLevelType
+  goal              FitnessGoalType
+  fitnessExperience FitnessExperienceType
+  userId            String                @unique
+  user              User                  @relation(fields: [userId], references: [id])
+  createdAt         DateTime              @default(now())
+}
+
 model User {
-  id       Int    @id @default(autoincrement())
-  email    String @unique
-  fullname String
-  password String
+  id        String @id @default(uuid())
+  email     String @unique
+  password  String
+  firstname String
+  lastname  String
+  fullname  String @default("")
+
+  phoneNumber   String
+  birthDate     DateTime
+  gender        GenderType
+  isFirstLogin  Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  HealthProfile HealthProfile?
+  Subscription  Subscription[]
+  WorkoutPlan   WorkoutPlan[]
+  NutritionPlan NutritionPlan[]
+  Meal          Meal[]
+  Excercice     Excercice[]
+}
+
+model Coach {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  password     String
+  firstname    String
+  lastname     String
+  createdAt    DateTime       @default(now())
+  Subscription Subscription[]
+  WorkoutPlan  WorkoutPlan[]
+}
+
+model Subscription {
+  id            String          @id @default(uuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id])
+  coachId       String
+  coach         Coach           @relation(fields: [coachId], references: [id])
+  expireDate    DateTime
+  createdAt     DateTime        @default(now())
+  WorkoutPlan   WorkoutPlan[]
+  NutritionPlan NutritionPlan[]
+  Excercice     Excercice[]
+  isArchived    Boolean         @default(false)
+}
+
+model WorkoutPlan {
+  id        String   @id @default(uuid())
+  title     String?
+  startDate DateTime
+  progress  Decimal  @default(0)
+  createdAt DateTime @default(now())
+  User      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+  Coach     Coach?   @relation(fields: [coachId], references: [id])
+  coachId   String?
+
+  subscriptionId String?
+  subscription   Subscription?    @relation(fields: [subscriptionId], references: [id])
+  WorkoutPlanDay WorkoutPlanDay[]
+}
+
+model WorkoutPlanDay {
+  id            String       @id @default(uuid())
+  plannedDate   DateTime
+  createdAt     DateTime     @default(now())
+  Excercice     Excercice[]
+  workoutPlanId String?
+  WorkoutPlan   WorkoutPlan? @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
+}
+
+model Excercice {
+  id     String @id @default(uuid())
+  name   String
+  gifUrl String
+
+  createdAt        DateTime        @default(now())
+  equipment        String
+  muscle           String
+  bodypart         String
+  reps             Int
+  sets             Int
+  exerciseId       String
+  instructions     String[]
+  User             User?           @relation(fields: [userId], references: [id])
+  userId           String?
+  WorkoutPlanDay   WorkoutPlanDay? @relation(fields: [workoutPlanDayId], references: [id], onDelete: Cascade)
+  workoutPlanDayId String?
+  Subscription     Subscription?   @relation(fields: [subscriptionId], references: [id])
+  subscriptionId   String?
+}
+
+model NutritionPlan {
+  id             String            @id @default(uuid())
+  calories       Decimal
+  type           NutritionPlanType
+  startDate      DateTime
+  createdAt      DateTime          @default(now())
+  Meal           Meal[]
+  User           User?             @relation(fields: [userId], references: [id])
+  userId         String?
+  subscriptionId String?
+  subscription   Subscription?     @relation(fields: [subscriptionId], references: [id])
+}
+
+model Meal {
+  id              String        @id @default(uuid())
+  name            String
+  calorie         Float
+  foodItems       String
+  startDate       DateTime
+  nutritionPlanId String
+  nutritionPlan   NutritionPlan @relation(fields: [nutritionPlanId], references: [id])
+  createdAt       DateTime      @default(now())
+  User            User?         @relation(fields: [userId], references: [id])
+  userId          String?
 }

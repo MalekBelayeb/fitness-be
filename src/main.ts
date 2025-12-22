@@ -27,10 +27,15 @@ async function bootstrap() {
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, documentFactory);
 
-  await app.register(helmet);
-  await app.register(fastifyCsrf);
-  app.enableCors();
+  //await app.register(helmet);
+  //await app.register(fastifyCsrf);
+  //app.enableCors();
+  app.enableCors({
+    origin: 'http://localhost:4300',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true,
+  });
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 bootstrap();

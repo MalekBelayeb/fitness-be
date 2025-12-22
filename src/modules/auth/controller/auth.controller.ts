@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UsePipes } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, UsePipes } from '@nestjs/common';
 import {
   type LoginRequestDtoType,
   loginRequestDtoSchema,
@@ -14,7 +14,7 @@ import {
 } from '../dto/requests/register.request.dto';
 import { ApiResponseDto } from 'src/core/models/api.response.dto';
 import { LoginResponseDto } from '../dto/response/login.response.dto';
-import { AuthUser } from '../dto/response/register.response.dto';
+import { GetUserResponseDtoType } from '@user/dto/responses/get-user.response.dto';
 
 @ApiTags('Auth')
 @Controller('api/auth')
@@ -31,15 +31,16 @@ export class AuthController {
     status: 200,
     description: 'User successfully logged in',
   })
+  @HttpCode(200)
   async login(
     @Body() loginDto: LoginRequestDtoType,
   ): Promise<ApiResponseDto<LoginResponseDto>> {
-    const token = await this.authService.login(loginDto);
+    const data = await this.authService.login(loginDto);
 
     return {
       statusCode: 200,
       message: 'User successfully logged in',
-      data: { token },
+      data,
     };
   }
 
@@ -52,8 +53,27 @@ export class AuthController {
   })
   async register(
     @Body() registerDto: RegisterRequestDtoType,
-  ): Promise<ApiResponseDto<AuthUser>> {
+  ): Promise<ApiResponseDto<GetUserResponseDtoType>> {
     const user = await this.authService.register(registerDto);
+
+    return {
+      statusCode: 201,
+      message: 'User created successfully',
+      data: user,
+    };
+  }
+
+  @Post('register/mobile')
+  @UsePipes(new ZodValidationPipe(registerRequestDtoSchema))
+  @ApiBody({
+    type: RegisterRequestApiBody,
+    description: 'Register input body',
+    required: true,
+  })
+  async registerMobile(
+    @Body() registerDto: RegisterRequestDtoType,
+  ): Promise<ApiResponseDto<GetUserResponseDtoType>> {
+    const user = await this.authService.registerMobile(registerDto);
 
     return {
       statusCode: 200,

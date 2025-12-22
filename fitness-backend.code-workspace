@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../exercisedb-api"
+		},
+		{
+			"path": "../../projects/FitnessApp"
+		},
+		{
+			"path": "../fitness-dashboard"
+		}
+	],
+	"settings": {}
+}

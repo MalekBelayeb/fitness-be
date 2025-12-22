@@ -35,7 +35,11 @@ export class AuthService {
       );
     }
 
-    return this.jwtService.signAsync({ id: user.id });
+    return {
+      id: user.id,
+      isFirstLogin: user.isFirstLogin,
+      token: await this.jwtService.signAsync({ id: user.id }),
+    };
   }
 
   async register(registerDto: RegisterRequestDtoType) {
@@ -44,15 +48,41 @@ export class AuthService {
 
       const newUser = await this.prisma.user.create({
         data: {
-          fullname: registerDto.fullname,
+          firstname: registerDto.firstname,
+          lastname: registerDto.lastname,
+          birthDate: new Date(registerDto.birthDate),
+          phoneNumber: registerDto.phoneNumber,
+          gender: registerDto.gender,
           email: registerDto.email,
           password: hashPassword,
         },
-        select: {
-          password: false,
-          id: true,
-          email: true,
-          fullname: true,
+        omit: {
+          password: true,
+        },
+      });
+
+      return newUser;
+    } catch (error) {
+      throw new HttpException(error, HttpStatus.BAD_REQUEST);
+    }
+  }
+  async registerMobile(registerDto: RegisterRequestDtoType) {
+    try {
+      const hashPassword = await bcrypt.hash(registerDto.password, 10);
+
+      const newUser = await this.prisma.user.create({
+        data: {
+          firstname: registerDto.firstname,
+          lastname: registerDto.lastname,
+          birthDate: new Date(registerDto.birthDate),
+          phoneNumber: registerDto.phoneNumber,
+          gender: registerDto.gender,
+          email: registerDto.email,
+          password: hashPassword,
+          isFirstLogin: false,
+        },
+        omit: {
+          password: true,
         },
       });
 

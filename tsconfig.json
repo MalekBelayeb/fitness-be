@@ -1,5 +1,15 @@
 {
   "compilerOptions": {
+    "paths": {
+      "@core/*": ["src/core/*"],
+      "@infrastructure/*": ["src/infrastructure/*"],
+      "@user/*": ["src/modules/user/*"],
+      "@auth/*": ["src/modules/auth/*"],
+      "@exercice/*": ["src/modules/exercice/*"],
+      "@meal/*": ["src/modules/meal/*"],
+      "@workoutPlan/*": ["src/modules/workoutPlan/*"],
+      "@nutritionPlan/*": ["src/modules/nutritionPlan/*"]
+    },
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,
